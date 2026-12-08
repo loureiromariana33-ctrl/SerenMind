@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SerenMind — Autocuidado e Diário</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        .circulo-respiracao {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--rosa-suave), var(--rosa-salmao));
+            margin: 25px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--azul-escuro);
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 0 25px rgba(242, 139, 130, 0.4);
+            transition: transform 4s ease-in-out;
+        }
+
+        .campo-diario {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            resize: vertical;
+            outline: none;
+            margin: 12px 0;
+            transition: border-color 0.3s;
+        }
+
+        .campo-diario:focus {
+            border-color: var(--rosa-salmao);
+        }
+
+        .zona-cofre-historico {
+            margin-top: 24px;
+            padding: 18px;
+            background: #fdf8f7;
+            border: 1.5px dashed var(--rosa-salmao);
+            border-radius: 16px;
+        }
+
+        .barra-pin {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .input-pin {
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            font-size: 1rem;
+            width: 170px;
+            outline: none;
+            letter-spacing: 2px;
+        }
+
+        .input-pin:focus {
+            border-color: var(--rosa-salmao);
+        }
+
+        .btn-secundario {
+            background: #ffffff;
+            color: var(--azul-escuro);
+            border: 1.5px solid var(--rosa-salmao);
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secundario:hover {
+            background: var(--rosa-salmao);
+            color: #ffffff;
+        }
+
+        .lista-entradas {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .entrada-diario {
+            background: #ffffff;
+            border-left: 4px solid var(--rosa-salmao);
+            border-radius: 12px;
+            padding: 15px 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .data-entrada {
+            font-size: 0.8rem;
+            color: #777;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .texto-entrada {
+            color: var(--azul-escuro);
+            font-size: 0.96rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .btn-apagar-entrada {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 0.82rem;
+            cursor: pointer;
+            margin-top: 8px;
+            text-decoration: underline;
+        }
+
+        .btn-apagar-entrada:hover {
+            color: var(--rosa-salmao);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ajuda-urgente">
+        Precisas de falar com alguém agora? Liga gratuitamente para o SNS 24: <a href="tel:808242424">808 24 24 24</a>
+    </div>
+
+    <header>
+        <a href="index.html" class="logo">
+            <img src="logo.png" alt="Logo" style="width: 44px; height: 34px; object-fit: cover; object-position: top; display: block;">
+            Seren<span>Mind</span>
+        </a>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="guias.html">Guias</a></li>
+                <li><a href="autocuidado.html" class="ativo">Autocuidado</a></li>
+                <li><a href="relaxar.html">Áudio & Jogos</a></li>
+                <li><a href="psicologos.html">Psicólogos</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Espaço de Autocuidado</h2>
+        <p class="subtitulo-seccao">Tira alguns minutos só para ti. Respira fundo e escreve livremente no teu diário pessoal.</p>
+
+        <!-- Secção 1: Diário Pessoal com PIN no Histórico -->
+        <section class="cartao" style="margin-bottom: 25px; border-top: 5px solid var(--rosa-salmao);">
+            <h3>Como me sinto hoje? (O Meu Diário)</h3>
+            <p style="color: #555; font-size: 0.95rem;">Este espaço é só teu. Escreve o que estás a sentir ou o que aconteceu no teu dia.</p>
+
+            <textarea id="textoDiario" class="campo-diario" placeholder="Escreve aqui livremente como te sentes hoje..."></textarea>
+
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn-principal" onclick="guardarNoDiario()">Guardar no Diário</button>
+                <span id="avisoDiario" style="color: var(--rosa-salmao); font-weight: 600; font-size: 0.9rem;"></span>
+            </div>
+
+            <!-- Cofre do Histórico Protegido por PIN -->
+            <div class="zona-cofre-historico">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <strong style="color: var(--azul-escuro); font-size: 1.02rem;" id="tituloCofre">🔒 Histórico Privado do Diário</strong>
+                    <button type="button" id="btnBloquear" class="btn-secundario" onclick="bloquearHistorico()" style="display: none;">Bloquear Histórico</button>
+                </div>
+
+                <!-- Painel para definir ou inserir PIN -->
+                <div id="painelPin">
+                    <p id="instrucaoPin" style="color: #666; font-size: 0.9rem; margin: 6px 0 0 0;"></p>
+                    <div class="barra-pin">
+                        <input type="password" id="inputPin" class="input-pin" maxlength="12" placeholder="Código / PIN">
+                        <button type="button" class="btn-principal" id="btnAcaoPin" onclick="processarPin()">Desbloquear</button>
+                    </div>
+                    <p id="erroPin" style="color: #d9534f; font-size: 0.86rem; font-weight: 600; margin-top: 6px; min-height: 18px;"></p>
+                </div>
+
+                <!-- Lista das entradas (só aparece quando desbloqueado) -->
+                <div id="listaEntradasDiario" class="lista-entradas" style="display: none;"></div>
+            </div>
+        </section>
+
+        <!-- Secção 2: Respiração Guiada -->
+        <section class="cartao" style="text-align: center;">
+            <h3>Respiração Guiada (4-4-4)</h3>
+            <p>Acompanha o movimento do círculo: inspira enquanto cresce, segura e expira devagar.</p>
+            <div id="circuloResp" class="circulo-respiracao">Pronto?</div>
+            <button type="button" class="btn-principal" onclick="alternarRespiracao()" id="btnResp">Iniciar Respiração</button>
+        </section>
+    </main>
+
+    <footer>
+        <p>SerenMind — Projeto PAP | Esta aplicação é uma ferramenta de apoio e não substitui acompanhamento médico.</p>
+    </footer>
+
+    <script>
+        let historicoDesbloqueado = false;
+
+        function obterEntradas() {
+            const dados = localStorage.getItem('serenmind_diario');
+            return dados ? JSON.parse(dados) : [];
+        }
+
+        function atualizarInterfaceCofre() {
+            const pinGuardado = localStorage.getItem('serenmind_diario_pin');
+            const titulo = document.getElementById('tituloCofre');
+            const instrucao = document.getElementById('instrucaoPin');
+            const btnAcao = document.getElementById('btnAcaoPin');
+            const painelPin = document.getElementById('painelPin');
+            const lista = document.getElementById('listaEntradasDiario');
+            const btnBloquear = document.getElementById('btnBloquear');
+            const erroPin = document.getElementById('erroPin');
+
+            erroPin.textContent = '';
+
+            if (historicoDesbloqueado) {
+                titulo.textContent = '🔓 Histórico Privado (Desbloqueado)';
+                painelPin.style.display = 'none';
+                lista.style.display = 'flex';
+                btnBloquear.style.display = 'inline-block';
+                mostrarEntradas();
+                return;
+            }
+
+            // Estado bloqueado
+            titulo.textContent = '🔒 Histórico Privado do Diário';
+            painelPin.style.display = 'block';
+            lista.style.display = 'none';
+            btnBloquear.style.display = 'none';
+
+            if (!pinGuardado) {
+                instrucao.textContent = 'Ainda não tens um código definido. Cria um PIN ou palavra-passe para proteger o teu histórico:';
+                btnAcao.textContent = 'Definir Código';
+            } else {
+                instrucao.textContent = 'Insere o teu código para veres as páginas anteriores do teu diário:';
+                btnAcao.textContent = 'Desbloquear';
+            }
+        }
+
+        function processarPin() {
+            const input = document.getElementById('inputPin');
+            const erro = document.getElementById('erroPin');
+            const valor = input.value.trim();
+            const pinGuardado = localStorage.getItem('serenmind_diario_pin');
+
+            if (!valor) {
+                erro.textContent = 'Escreve um código primeiro.';
+                input.focus();
+                return;
+            }
+
+            if (!pinGuardado) {
+                if (valor.length < 4) {
+                    erro.textContent = 'O código deve ter pelo menos 4 caracteres.';
+                    input.focus();
+                    return;
+                }
+                localStorage.setItem('serenmind_diario_pin', valor);
+                input.value = '';
+                historicoDesbloqueado = true;
+                atualizarInterfaceCofre();
+                return;
+            }
+
+            if (valor === pinGuardado) {
+                input.value = '';
+                historicoDesbloqueado = true;
+                atualizarInterfaceCofre();
+            } else {
+                erro.textContent = 'Código incorreto. Tenta novamente.';
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function bloquearHistorico() {
+            historicoDesbloqueado = false;
+            atualizarInterfaceCofre();
+        }
+
+        document.getElementById('inputPin').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                processarPin();
+            }
+        });
+
+        function mostrarEntradas() {
+            const contentor = document.getElementById('listaEntradasDiario');
+            const entradas = obterEntradas();
+            contentor.innerHTML = '';
+
+            if (entradas.length === 0) {
+                contentor.innerHTML = '<p style="color: #888; font-size: 0.9rem;">Ainda não tens registos guardados no histórico.</p>';
+                return;
+            }
+
+            entradas.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'entrada-diario';
+
+                const dataSpan = document.createElement('span');
+                dataSpan.className = 'data-entrada';
+                dataSpan.textContent = item.data;
+
+                const textoP = document.createElement('p');
+                textoP.className = 'texto-entrada';
+                textoP.textContent = item.texto;
+
+                const btnApagar = document.createElement('button');
+                btnApagar.type = 'button';
+                btnApagar.className = 'btn-apagar-entrada';
+                btnApagar.textContent = 'Apagar registo';
+                btnApagar.onclick = () => apagarEntrada(index);
+
+                div.appendChild(dataSpan);
+                div.appendChild(textoP);
+                div.appendChild(btnApagar);
+                contentor.appendChild(div);
+            });
+        }
+
+        function guardarNoDiario() {
+            const campo = document.getElementById('textoDiario');
+            const aviso = document.getElementById('avisoDiario');
+            const texto = campo.value.trim();
+
+            if (!texto) {
+                aviso.textContent = 'Escreve algo antes de guardar.';
+                return;
+            }
+
+            const agora = new Date();
+            const dataFormatada = agora.toLocaleDateString('pt-PT', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const entradas = obterEntradas();
+            entradas.unshift({ data: dataFormatada, texto: texto });
+            localStorage.setItem('serenmind_diario', JSON.stringify(entradas));
+
+            campo.value = '';
+            aviso.textContent = 'Guardado em segurança no histórico!';
+            setTimeout(() => { aviso.textContent = ''; }, 3000);
+
+            if (historicoDesbloqueado) {
+                mostrarEntradas();
+            }
+        }
+
+        function apagarEntrada(index) {
+            const entradas = obterEntradas();
+            entradas.splice(index, 1);
+            localStorage.setItem('serenmind_diario', JSON.stringify(entradas));
+            mostrarEntradas();
+        }
+
+        window.addEventListener('DOMContentLoaded', atualizarInterfaceCofre);
+
+        // --- RESPIRAÇÃO GUIADA ---
+        let intervaloResp = null;
+        let aRespirar = false;
+
+        function alternarRespiracao() {
+            const circulo = document.getElementById('circuloResp');
+            const btn = document.getElementById('btnResp');
+
+            if (aRespirar) {
+                clearInterval(intervaloResp);
+                aRespirar = false;
+                btn.textContent = 'Iniciar Respiração';
+                circulo.style.transform = 'scale(1)';
+                circulo.textContent = 'Pausado';
+                return;
+            }
+
+            aRespirar = true;
+            btn.textContent = 'Parar';
+            let fase = 0;
+
+            function ciclo() {
+                if (fase === 0) {
+                    circulo.textContent = 'Inspira...';
+                    circulo.style.transform = 'scale(1.35)';
+                } else if (fase === 1) {
+                    circulo.textContent = 'Segura...';
+                } else {
+                    circulo.textContent = 'Expira...';
+                    circulo.style.transform = 'scale(0.95)';
+                }
+                fase = (fase + 1) % 3;
+            }
+
+            ciclo();
+            intervaloResp = setInterval(ciclo, 4000);
+        }
+    </script>
+    <script src="mascote.js"></script>
+</body>
+</html>
